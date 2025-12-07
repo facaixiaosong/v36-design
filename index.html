@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>✨ 魔法宅邸 · 塔罗即时解读</title>
+
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+    <style>
+        /* --- V36.0 样式：深度、质感与现代奢华 --- */
+        :root {
+            --primary-color: #a855f7; /* 主色：紫色 */
+            --secondary-color: #4ade80; /* 辅助色：绿色 */
+            --light-text: #e0e0ff; /* 浅色文本 (略微偏紫) */
+            --dark-background: #0d0617; /* 极深背景色 */
+            
+            /* 🔥 新增：深度/质感相关的颜色 */
+            --glass-bg: rgba(255, 255, 255, 0.04); /* 面板透明度略增，增加质感 */
+            --inner-shadow-dark: rgba(0, 0, 0, 0.6); /* 内部深阴影 */
+            --outer-glow-soft: rgba(168, 85, 247, 0.3); /* 柔和外部光晕 */
+            
+            /* 🔥 优化：金色作为高光和点缀 */
+            --subtle-gold: #e5b800; /* 用于精细点缀 */
+            --highlight-gold: #ffc90e; /* 用于关键高光 */
+            
+            /* 交互和卡牌颜色 */
+            --button-base: #6b21a8; 
+            --button-active-shadow: rgba(168, 85, 247, 0.8);
+            --card-projection: rgba(168, 85, 247, 0.5); /* 卡牌下方投影色（魔力场） */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* 背景使用更暗的紫色调，增加深度 */
+            background: radial-gradient(circle at center, var(--dark-background) 0%, #000000 100%);
+            color: var(--light-text);
+            margin: 0;
+            padding: 40px 10px; 
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* 标题与品牌签名 */
+        h1 {
+            font-family: 'Cinzel', serif, 'Microsoft YaHei';
+            text-align: center;
+            color: var(--light-text); 
+            /* 🔥 优化：细致的文本阴影，模拟雕刻感和金属光泽 */
+            text-shadow: 
+                0 0 4px var(--light-text), /* 内部高光 */
+                0 0 10px var(--primary-color), /* 柔和紫色光晕 */
+                1px 1px 2px #000; /* 模拟雕刻的深阴影 */
+            margin-bottom: 5px;
+            font-size: 2em;
+            letter-spacing: 3px; 
+        }
+        
+        #brand-signature {
+            /* V33.0 保持的优秀间距 */
+            margin-top: 60px;
+            padding-top: 30px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9em;
+            color: #888;
+        }
+
+
+        #app {
+            width: 100%; max-width: 650px; 
+            padding: 40px; 
+            background: var(--glass-bg); 
+            border-radius: 20px; 
+            /* 🔥 优化：清晰的边框高光和外部柔和光晕 */
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            box-shadow: 
+                0 4px 30px rgba(0, 0, 0, 0.5), /* 外部深投影 */
+                0 0 20px var(--outer-glow-soft) inset; /* 内部柔和光晕，增加层次 */
+        }
+        
+        .hidden { display: none !important; }
+
+        /* --- 1. 内容输入阶段样式 --- */
+        #input-section {
+            margin-bottom: 40px; 
+        }
+
+        #reading-form textarea {
+            width: calc(100% - 24px); 
+            padding: 15px; 
+            margin-top: 25px; 
+            margin-bottom: 30px; 
+            /* 🔥 优化：模拟凹陷的内阴影，增加深度 */
+            border: 1px solid var(--primary-color); 
+            background-color: rgba(0, 0, 0, 0.5); 
+            color: var(--light-text); 
+            border-radius: 10px; 
+            font-size: 1em; 
+            transition: all 0.3s; 
+            resize: vertical;
+            box-shadow: 
+                0 0 5px var(--primary-color) inset, /* 内部光晕 */
+                0 0 10px rgba(0, 0, 0, 0.8); /* 外部深投影 */
+        }
+        
+        #draw-button {
+            width: 100%; 
+            padding: 20px; 
+            background: linear-gradient(135deg, var(--button-base) 0%, var(--primary-color) 100%); 
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            font-size: 1.2em; 
+            font-weight: bold; 
+            cursor: pointer; 
+            /* 🔥 优化：外发光柔和化，更专注于立体感 */
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5), 0 0 10px var(--outer-glow-soft); 
+            transition: all 0.2s ease-in-out; 
+        }
+        
+        #draw-button:active {
+            transform: scale(0.98); 
+            /* 🔥 优化：点击时，光晕和投影更强 */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), 0 0 20px var(--button-active-shadow);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--button-base) 100%);
+        }
+        
+        /* --- 洗牌阶段样式 --- */
+        #shuffling-section {
+            display: flex; flex-direction: column; align-items: center; text-align: center; padding: 50px 0; position: relative;
+        }
+        #shuffling-section h2 {
+            font-size: 1.6em; color: var(--primary-color); text-shadow: 0 0 5px var(--primary-color); margin-bottom: 30px;
+        }
+        .shuffling-container {
+            position: relative; width: 250px; height: 180px; transform-style: preserve-3d; perspective: 800px;
+        }
+        .shuffling-card {
+            position: absolute; width: 100px; height: 150px; border-radius: 8px; 
+            background: linear-gradient(135deg, #2b113f, #4a1f6a); /* 略微降低背面亮度 */
+            /* 🔥 优化：边框使用精致的亮金色细线 */
+            border: 1px solid var(--highlight-gold); 
+            box-shadow: 0 0 12px rgba(255, 200, 0, 0.5); /* 柔和的金色发光 */ 
+            top: 15px; left: 75px; transform-style: preserve-3d; backface-visibility: hidden;
+        }
+        @keyframes dynamic-shuffle { 
+            0% { transform: translate3d(0, 0, 0) rotateY(0deg); z-index: 10; } 25% { transform: translate3d(-50px, -20px, 50px) rotateY(30deg) rotateZ(-10deg); z-index: 12; } 50% { transform: translate3d(50px, 0, 0) rotateY(-30deg) rotateZ(10deg); z-index: 8; } 75% { transform: translate3d(-30px, 10px, 20px) rotateY(15deg) rotateZ(-5deg); z-index: 11; } 100% { transform: translate3d(0, 0, 0) rotateY(0deg); z-index: 10; }
+        }
+        .shuffling-card:nth-child(1) { animation: dynamic-shuffle 2.5s infinite ease-in-out; }
+        .shuffling-card:nth-child(2) { animation: dynamic-shuffle 2.5s infinite ease-in-out reverse; animation-delay: 0.5s; }
+        .shuffling-card:nth-child(3) { animation: dynamic-shuffle 2.5s infinite ease-in-out; animation-delay: 1s; }
+        
+        /* --- 3. 结果展示阶段样式 --- */
+        #result-section h2 {
+            font-size: 2.5em !important; color: var(--primary-color); 
+            text-shadow: 0 0 10px var(--outer-glow-soft); /* H2 柔和光效 */
+        }
+        
+        @keyframes card-float { 
+            0% { transform: translateY(0px); } 50% { transform: translateY(-8px); } /* 漂浮距离略减，更稳定 */
+            100% { transform: translateY(0px); }
+        }
+
+        #final-cards-container {
+            display: flex; justify-content: space-around; gap: 10px; margin: 50px 0; perspective: 1000px;
+        }
+        
+        .final-card-item {
+            width: 30%; 
+            max-width: 110px; 
+            text-align: center; 
+            position: relative;
+            min-height: 180px; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .card-floating-wrapper {
+            position: relative; 
+            z-index: 2; 
+            animation: card-float 5s ease-in-out infinite;
+        }
+        .card-floating-wrapper img {
+            width: 100%; 
+            height: auto; 
+            border-radius: 10px; 
+            /* 🔥 优化：边框改为高光描边，而非整体发光 */
+            border: 1px solid rgba(255, 255, 255, 0.4); 
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.7); /* 主要使用深阴影增加立体感 */
+            transition: transform 0.3s;
+        }
+
+        .final-card-item .card-shadow {
+            position: absolute;
+            bottom: 30px; 
+            left: 5%;
+            width: 90%; /* 投影范围扩大 */
+            height: 12px;
+            /* 🔥 优化：投影使用紫色，模拟魔力场 */
+            background: var(--card-projection); 
+            border-radius: 50%;
+            filter: blur(10px); /* 增加模糊度 */
+            z-index: 1; 
+        }
+
+        .final-card-item h3 {
+            color: var(--light-text); 
+            font-size: 0.95em; 
+            margin-top: 10px;
+            margin-bottom: 2px;
+            z-index: 3; 
+        }
+        
+        .final-card-item .card-position {
+            color: #ccc; 
+            font-size: 0.85em;
+            z-index: 3;
+        }
+        
+        #cta-button {
+            width: 100%; padding: 20px; margin-top: 40px; font-size: 1.3em; font-weight: bold; color: white; 
+            background: var(--button-base); 
+            border: 1px solid var(--primary-color); /* 细致边框 */
+            border-radius: 15px; cursor: pointer; 
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5), 0 0 10px var(--outer-glow-soft); 
+            transition: all 0.2s ease-in-out;
+        }
+        
+        #cta-button:active {
+            transform: scale(0.98); 
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), 0 0 25px var(--button-active-shadow);
+            background: var(--primary-color);
+        }
+
+        /* 导师介绍面板调整 */
+        #unlock-content {
+            background: rgba(168, 85, 247, 0.1); 
+            border: 1px solid var(--primary-color); 
+            padding: 30px; margin-top: 40px; color: var(--light-text); text-align: center; line-height: 1.8; 
+            /* 🔥 优化：面板外发光克制，保留柔和感 */
+            box-shadow: 0 0 15px var(--outer-glow-soft); 
+            background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)), radial-gradient(circle at center, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.1) 100%); 
+            max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.8s ease-in-out, opacity 0.8s ease;
+        }
+        #unlock-content img {
+            width: 180px; height: 180px; margin: 30px auto 20px; border: none; 
+            /* 🔥 优化：二维码光效柔和，使用高光金和深阴影 */
+            filter: drop-shadow(0 0 4px var(--highlight-gold)) drop-shadow(0 0 8px rgba(0,0,0,0.8)); 
+            border-radius: 10px; display: block; box-shadow: none; 
+        }
+        #unlock-content.expanded { max-height: 1000px; opacity: 1; }
+        #unlock-content h3 {
+            /* 🔥 优化：导师标题使用亮金色文本，但阴影克制 */
+            color: var(--highlight-gold); 
+            margin-top: 0; font-size: 1.5em; display: flex; align-items: center; justify-content: center; 
+            text-shadow: 0 0 5px rgba(255, 200, 0, 0.5); /* 柔和的金色阴影 */
+            margin-bottom: 20px; 
+        }
+        #unlock-content .intro-text {
+            text-align: left; margin-bottom: 25px; font-size: 1.05em; color: #e0e0e0; line-height: 1.7; 
+        }
+        #unlock-content ul {
+            list-style: none; padding: 0; margin: 20px 0; 
+        }
+        #unlock-content li {
+            position: relative; padding-left: 25px; margin-bottom: 10px; text-align: left;
+        }
+        #unlock-content li::before {
+            /* 🔥 优化：列表符号使用亮金色 */
+            content: '♦'; position: absolute; left: 0; color: var(--highlight-gold); font-weight: bold;
+        }
+        .scan-prompt {
+            font-weight: bold; font-size: 1.15em; margin-top: 30px; padding: 12px 25px; border-radius: 10px; background: rgba(0, 0, 0, 0.6); 
+            /* 🔥 优化：提示条边框使用亮金色细线 */
+            border: 1px solid var(--highlight-gold); 
+            color: var(--light-text); 
+            text-shadow: 0 0 5px rgba(255, 200, 0, 0.3); /* 柔和金色阴影 */
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5) inset; /* 增加内深阴影 */
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <section id="input-section">
+            <h1>✨ 魔法宅邸</h1>
+            <p style="text-align:center; color:#888; font-size:0.9em; margin-bottom:30px;">连接宇宙能量，获取即时指引</p>
+            
+            <form id="reading-form">
+                <textarea id="question" rows="4" placeholder="🔮 请集中意念，描述您寻求指引的焦点问题。" required></textarea>
+                
+                <button type="submit" id="draw-button">启动占卜仪式</button>
+            </form>
+        </section>
+        
+        <section id="shuffling-section" class="hidden">
+            <h2>命运洗牌仪式已启动</h2>
+            
+            <div class="shuffling-container">
+                <div class="shuffling-card"></div>
+                <div class="shuffling-card"></div>
+                <div class="shuffling-card"></div>
+                <div class="shuffling-card"></div>
+                <div class="shuffling-card"></div>
+            </div>
+
+            <p>您的意图已锚定。卡牌正在连接您的能量场，为您抽取指引。<br>请保持冷静与专注，等待牌阵的显现...</p>
+        </section>
+
+        <section id="result-section" class="hidden">
+            <div style="text-align:center; margin-bottom:20px;">
+                <h2>牌阵已揭示</h2>
+                <p id="user-question-display" style="font-size:0.9em; color:#ccc;"></p>
+            </div>
+            
+            <div id="final-cards-container">
+                </div>
+            
+            <button id="cta-button">获取专属深度解读</button>
+            
+            <div id="unlock-content">
+                
+                <h3><span class="icon-star">🌟</span> 导师 Zayah 小宅：高阶塔罗解读师</h3>
+                
+                <div class="intro-text">
+                    <p>我是 <strong>Zayah 小宅</strong>。作为魔法宅邸的首席塔罗师，我的解读体系直接师承全球知名塔罗大师 <strong>Paul Fenton Smith</strong>。</p>
+                    
+                    <p>AI 只能提供关键词的组合。我的高阶解读，能穿透表层迷雾，直击问题的深层结构，为你定制清晰、可落地的命运指引。</p>
+                    <ul>
+                        <li><strong>正统师承：</strong> 掌握源自 Paul Fenton Smith 的严谨牌阵与高阶解读法则。</li>
+                        <li><strong>深度洞察：</strong> 专注于生命关键节点的选择、情感困境的破解及事业潜能的觉醒。</li>
+                        <li><strong>落地策略：</strong> 提供超越预测的行动方案，确保指引具有实践价值。</li>
+                    </ul>
+                </div>
+                
+                <img src="./cards/your_qr_code.jpg" alt="微信二维码" onerror="this.src='./cards/default_qr.jpg'">
+                
+                <p class="scan-prompt">🗝️ 启示时刻：长按二维码，<strong>免费</strong>领取一次深度占卜！</p>
+                <p style="font-size: 0.9em;">添加好友时请备注：塔罗解锁</p>
+            </div>
+
+            <div id="brand-signature">
+                 <p>— 魔法宅邸 TAROT MAISON —</p>
+                 <p style="font-size: 0.85em; margin-top: 10px; color: #666;">人工解读请点击上方按钮</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // --- JS 逻辑保持 V29.0 版本不变 ---
+        const fullDeck = [
+            { id: 'M-0', name: "愚人", keyword: "新的开始、自由、纯真" }, { id: 'M-1', name: "魔术师", keyword: "创造力、显化、沟通" },
+            { id: 'M-2', name: "女祭司", keyword: "直觉、潜意识、等待" }, { id: 'M-3', name: "皇后", keyword: "丰盛、母性、感官享受" },
+            { id: 'M-4', name: "皇帝", keyword: "结构、权威、秩序" }, { id: 'M-5', name: "教皇", keyword: "信仰、传统、指导" },
+            { id: 'M-6', name: "恋人", keyword: "选择、关系、价值观" }, { id: 'M-7', name: "战车", keyword: "意志力、胜利、自控" },
+            { id: 'M-8', name: "力量", keyword: "内在力量、耐心、勇气" }, { id: 'M-9', name: "隐士", keyword: "内省、独处、指引" },
+            { id: 'M-10', name: "命运之轮", keyword: "命运转折、周期、运气" }, { id: 'M-11', name: "正义", keyword: "因果、真相、平衡" },
+            { id: 'M-12', name: "倒吊人", keyword: "牺牲、新视角、暂停" }, { id: 'M-13', name: "死神", keyword: "结束、转化、重生" },
+            { id: 'M-14', name: "节制", keyword: "平衡、疗愈、中庸" }, { id: 'M-15', name: "恶魔", keyword: "束缚、欲望、物质" },
+            { id: 'M-16', name: "高塔", keyword: "突变、觉醒、破坏" }, { id: 'M-17', name: "星星", keyword: "希望、灵感、宁静" },
+            { id: 'M-18', name: "月亮", keyword: "幻觉、不安、潜意识" }, { id: 'M-19', name: "太阳", keyword: "成功、快乐、清晰" },
+            { id: 'M-20', name: "审判", keyword: "召唤、觉醒、决断" }, { id: 'M-21', name: "世界", keyword: "圆满、完成、整合" },
+            
+            { id: 'W-1', name: "权杖ACE", keyword: "新行动、激情、灵感" }, { id: 'W-2', name: "权杖2", keyword: "计划、决定、展望" },
+            { id: 'W-3', name: "权杖3", keyword: "扩张、远见、合作" }, { id: 'W-4', name: "权杖4", keyword: "庆祝、安稳、家" },
+            { id: 'W-5', name: "权杖5", keyword: "竞争、冲突、挑战" }, { id: 'W-6', name: "权杖6", keyword: "胜利、荣耀、认可" },
+            { id: 'W-7', name: "权杖7", keyword: "坚持、防御、立场" }, { id: 'W-8', name: "权杖8", keyword: "迅速、消息、变动" },
+            { id: 'W-9', name: "权杖9", keyword: "韧性、警惕、最后防线" }, { id: 'W-10', name: "权杖10", keyword: "重担、责任、压力" },
+            { id: 'W-11', name: "权杖侍从", keyword: "探索、消息、热情" }, { id: 'W-12', name: "权杖骑士", keyword: "冲动、行动、冒险" },
+            { id: 'W-13', name: "权杖王后", keyword: "魅力、独立、自信" }, { id: 'W-14', name: "权杖国王", keyword: "领导、远见、成熟" },
+            
+            { id: 'C-1', name: "圣杯ACE", keyword: "新情感、爱、直觉" }, { id: 'C-2', name: "圣杯2", keyword: "结合、和谐、伙伴关系" },
+            { id: 'C-3', name: "圣杯3", keyword: "庆祝、友谊、社区" }, { id: 'C-4', name: "圣杯4", keyword: "冷漠、不满、沉思" },
+            { id: 'C-5', name: "圣杯5", keyword: "失落、悲伤、遗憾" }, { id: 'C-6', name: "圣杯6", keyword: "童年、怀旧、善良" },
+            { id: 'C-7', name: "圣杯7", keyword: "幻想、愿望、混乱" }, { id: 'C-8', name: "圣杯8", keyword: "离开、寻找、放弃" },
+            { id: 'C-9', name: "圣杯9", keyword: "满足、愿望达成、快乐" }, { id: 'C-10', name: "圣杯10", keyword: "家庭幸福、情感圆满" },
+            { id: 'C-11', name: "圣杯侍从", keyword: "敏感、幻想、邀请" }, { id: 'C-12', name: "圣杯骑士", keyword: "浪漫、梦想、邀请" },
+            { id: 'C-13', name: "圣杯王后", keyword: "直觉、关怀、情感成熟" }, { id: 'C-14', name: "圣杯国王", keyword: "情感平衡、智慧、安抚" },
+
+            { id: 'S-1', name: "宝剑ACE", keyword: "新思维、突破、真相" }, { id: 'S-2', name: "宝剑2", keyword: "僵局、平衡、拒绝行动" },
+            { id: 'S-3', name: "宝剑3", keyword: "心碎、痛苦、悲伤" }, { id: 'S-4', name: "宝剑4", keyword: "休息、恢复、隐退" },
+            { id: 'S-5', name: "宝剑5", keyword: "冲突、损失、胜利的代价" }, { id: 'S-6', name: "宝剑6", keyword: "过渡、移动、渡过难关" },
+            { id: 'S-7', name: "宝剑7", keyword: "欺骗、秘密、逃避" }, { id: 'S-8', name: "宝剑8", keyword: "限制、感觉无助、束缚" },
+            { id: 'S-9', name: "宝剑9", keyword: "焦虑、噩梦、恐惧" }, { id: 'S-10', name: "宝剑10", keyword: "彻底结束、背叛、谷底" },
+            { id: 'S-11', name: "宝剑侍从", keyword: "警惕、好奇心、观察" }, { id: 'S-12', name: "宝剑骑士", keyword: "急躁、专注、快速行动" },
+            { id: 'S-13', name: "宝剑王后", keyword: "独立、敏锐、智慧" }, { id: 'S-14', name: "宝剑国王", keyword: "理性、权威、纪律" },
+
+            { id: 'P-1', name: "星币ACE", keyword: "新机会、繁荣、物质起点" }, { id: 'P-2', name: "星币2", keyword: "平衡、优先次序、适应" },
+            { id: 'P-3', name: "星币3", keyword: "团队合作、技能、学习" }, { id: 'P-4', name: "星币4", keyword: "拥有、稳定、贪婪" },
+            { id: 'P-5', name: "星币5", keyword: "匮乏、担忧、损失" }, { id: 'P-6', name: "星币6", keyword: "慷慨、慈善、平等" },
+            { id: 'P-7', name: "星币7", keyword: "耐心、评估、等待收获" }, { id: 'P-8', name: "星币8", keyword: "勤奋、专注、工艺" },
+            { id: 'P-9', name: "星币9", keyword: "丰收、奢侈、独立" }, { id: 'P-10', name: "星币10", keyword: "财富、家庭、遗产" },
+            { id: 'P-11', name: "星币侍从", keyword: "学习、机会、忠实" }, { id: 'P-12', name: "星币骑士", keyword: "勤劳、负责、稳定" },
+            { id: 'P-13', name: "星币王后", keyword: "务实、舒适、滋养" }, { id: 'P-14', name: "星币国王", keyword: "成功、安全感、领导力" }
+        ];
+
+        let drawnCardsData = [];
+        let userInfo = {};
+        const SHUFFLE_DURATION = 3000;
+
+        function formatCardIdToFilename(cardId) {
+            const parts = cardId.split('-');
+            const suite = parts[0];
+            const number = parseInt(parts[1]);
+            const numStr = number.toString().padStart(2, '0');
+            
+            if(suite === 'M') {
+                return `M-${numStr}.jpg`;
+            } else {
+                return `${suite}-${numStr}.jpg`;
+            }
+        }
+
+        document.getElementById('reading-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const question = document.getElementById('question').value.trim();
+            if(!question) return alert("请输入问题");
+
+            userInfo.question = question;
+            
+            document.getElementById('input-section').classList.add('hidden');
+            document.getElementById('shuffling-section').classList.remove('hidden');
+            
+            drawnCardsData = drawRandomCards(3);
+
+            setTimeout(() => {
+                document.getElementById('shuffling-section').classList.add('hidden');
+                displayFinalResult(drawnCardsData, question);
+                document.getElementById('result-section').classList.remove('hidden');
+            }, SHUFFLE_DURATION);
+        });
+        
+        function displayFinalResult(cards, question) {
+            const container = document.getElementById('final-cards-container');
+            container.innerHTML = '';
+            
+            document.getElementById('user-question-display').innerText = `“ ${question} ”`;
+
+            cards.forEach((card) => {
+                const imgName = formatCardIdToFilename(card.id);
+                const div = document.createElement('div');
+                div.className = 'final-card-item';
+                
+                div.innerHTML = `
+                    <div class="card-floating-wrapper">
+                         <img class="${card.isReversed?'reversed':''}" src="./cards/${imgName}" onerror="this.src='./cards/default.jpg'">
+                    </div>
+                    <div class="card-shadow"></div>
+                    
+                    <h3>${card.name}</h3>
+                    <div class="card-position">${card.isReversed?'逆位':'正位'}</div>
+                `;
+                container.appendChild(div);
+            });
+            
+            document.getElementById('unlock-content').classList.remove('expanded');
+            document.getElementById('cta-button').innerText = "获取专属深度解读";
+        }
+
+        function drawRandomCards(n) {
+            const deck = [...fullDeck];
+            const res = [];
+            for(let i=0; i<n; i++) {
+                if(deck.length === 0) break;
+                const idx = Math.floor(Math.random()*deck.length);
+                const card = deck.splice(idx, 1)[0];
+                card.isReversed = Math.random() < 0.5;
+                res.push(card);
+            }
+            return res;
+        }
+
+        // --- 点击 CTA 按钮展开/收起引流面板 ---
+        document.getElementById('cta-button').addEventListener('click', function() {
+            const el = document.getElementById('unlock-content');
+            if(el.classList.contains('expanded')) {
+                el.classList.remove('expanded');
+                this.innerText = "获取专属深度解读";
+            } else {
+                el.classList.add('expanded');
+                this.innerText = "👆 收起导师介绍";
+            }
+        });
+        
+        function saveScreenshot() { /* 功能已移除 */ }
+        function shareResult() { /* 功能已移除 */ }
+    </script>
+</body>
+</html>
